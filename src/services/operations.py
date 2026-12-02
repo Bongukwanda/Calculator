@@ -6,6 +6,8 @@ class Operations:
     self.equation = equation
     result = []
     opperation = ""
+    print("original: ", self.equation)
+    print("reordered: ", self._reorder_equation())
     
     while len(self.equation) > 1:
       if isinstance(self.equation[0], (int, float)):
@@ -33,6 +35,66 @@ class Operations:
         operators.append([index, BODMAS[item]])
     operators.sort(key=lambda x : x[1])
     return operators
+  
+  # =======================================================
+  
+  def _remove_duplicate_operators(self, eq:list) -> list:
+    cleanedEq = []
+    signum = ['+', '-']
+    operators = FUNCTIONS.keys()
+    
+    for index, value in enumerate(eq):
+      if value in signum:
+        if eq[index - 1] in operators:
+          pass
+      else:
+        cleanedEq.append(value)
+    
+    print("before operator clean: ", cleanedEq)
+    updatedCleanEq = []
+    
+    for ind, val in enumerate(cleanedEq):
+      if val not in operators:
+        if val < 0:
+          if isinstance(cleanedEq[ind - 1], (int, float)):
+            updatedCleanEq.append('-')
+            updatedCleanEq.append(val * -1)
+        elif val > 0 and ind != 0:
+          if isinstance(cleanedEq[ind - 1], (int, float)):
+            updatedCleanEq.append('+')
+            updatedCleanEq.append(val)
+        else:
+          updatedCleanEq.append(val)
+      else:
+        updatedCleanEq.append(val)
+    
+    return updatedCleanEq
+  
+  def _reorder_equation(self) -> list:
+    bodmasList = self._find_bodmas()
+    pracEquation = self.equation
+    equationCounter = [x for x in range(len(pracEquation))]
+    bodmasEquation = []
+    
+    for op in bodmasList:
+      for x in range(-2, 2):
+        curIndex = op[0] + x
+        if curIndex in equationCounter:
+          if pracEquation[curIndex] == '-' and x == -2:
+            pracEquation[curIndex + 1] *= -1
+            pracEquation[curIndex] = -1
+          elif x != -2:
+            if x != 0 and len(bodmasEquation) != 0 and pracEquation[curIndex] > -1:
+              bodmasEquation.append('+')
+            bodmasEquation.append(self.equation[curIndex])
+            equationCounter[curIndex] = -1
+          else:
+            pass
+    
+    print("bodmas:", bodmasEquation)
+    
+    structuredEquation = self._remove_duplicate_operators(bodmasEquation)
+    return structuredEquation
   
   def _apply_bodmas(self):
     shunt_equation_2 = []
