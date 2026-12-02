@@ -36,6 +36,40 @@ class Operations:
     operators.sort(key=lambda x : x[1])
     return operators
   
+  # =======================================================
+  
+  def _remove_duplicate_operators(self, eq:list) -> list:
+    cleanedEq = []
+    signum = ['+', '-']
+    operators = FUNCTIONS.keys()
+    
+    for index, value in enumerate(eq):
+      if value in signum:
+        if eq[index - 1] in operators:
+          pass
+      else:
+        cleanedEq.append(value)
+    
+    print("before operator clean: ", cleanedEq)
+    updatedCleanEq = []
+    
+    for ind, val in enumerate(cleanedEq):
+      if val not in operators:
+        if val < 0:
+          if isinstance(cleanedEq[ind - 1], (int, float)):
+            updatedCleanEq.append('-')
+            updatedCleanEq.append(val * -1)
+        elif val > 0 and ind != 0:
+          if isinstance(cleanedEq[ind - 1], (int, float)):
+            updatedCleanEq.append('+')
+            updatedCleanEq.append(val)
+        else:
+          updatedCleanEq.append(val)
+      else:
+        updatedCleanEq.append(val)
+    
+    return updatedCleanEq
+  
   def _reorder_equation(self) -> list:
     bodmasList = self._find_bodmas()
     pracEquation = self.equation
@@ -57,7 +91,10 @@ class Operations:
           else:
             pass
     
-    return bodmasEquation
+    print("bodmas:", bodmasEquation)
+    
+    structuredEquation = self._remove_duplicate_operators(bodmasEquation)
+    return structuredEquation
   
   def _apply_bodmas(self):
     shunt_equation_2 = []
